@@ -131,10 +131,10 @@ The live setup is Vercel (client), Render (API) and a managed PostgreSQL databas
 
 | Member | Area |
 |---|---|
-| Marwan | API architecture, authentication and security (JWT, roles, OWASP), deployment and CI/CD |
+| Marwan | Frontend (React pages, forms, uploads, trail builder, 3D), API architecture, authentication and security, deployment and CI/CD |
 | Sherif | Database design and queries, real-time (Socket.IO), background jobs (pg-boss), game rules |
-| Haneen | Frontend: visitor and curator pages, forms, uploads, trail builder, responsive design and accessibility |
-| Salma | Documentation (SRS, ERD, wireframes, OpenAPI, report) and automated tests |
+| Salma | Automated tests (Jest, React Testing Library, Playwright) and the OpenAPI / Swagger docs |
+| Haneen | Documentation: SRS, wireframes, README, technical report |
 
 ## Credits
 
