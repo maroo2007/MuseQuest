@@ -131,10 +131,10 @@ The live setup is Vercel (client), Render (API) and a managed PostgreSQL databas
 
 | Member | Area |
 |---|---|
-| Marwan | Auth, security, admin |
-| Sherif | Gameplay |
-| Haneen | Curator content and media |
-| Salma | Analytics, real time, jobs, DevOps |
+| Marwan | API architecture, authentication and security (JWT, roles, OWASP), deployment and CI/CD |
+| Sherif | Database design and queries, real-time (Socket.IO), background jobs (pg-boss), game rules |
+| Haneen | Frontend: visitor and curator pages, forms, uploads, trail builder, responsive design and accessibility |
+| Salma | Documentation (SRS, ERD, wireframes, OpenAPI, report) and automated tests |
 
 ## Credits
 
