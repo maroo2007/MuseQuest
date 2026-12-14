@@ -93,6 +93,8 @@ Category: original idea, a gamified museum engagement and analytics platform (Ed
 | Proof of presence | QR code at the object | The riddle and the next-location clue send the visitor to a named zone. Presence is not technically enforced. This is an accepted trade-off, stated in the report. |
 | Step order | Enforced | Still enforced on the server |
 
+**Update: QR codes added back.** Later in the project the team added the QR codes back, as a second way to open a riddle rather than a replacement for typing. Each artifact has a printable QR code (curator Artifacts page → Edit → QR code). Scanning it opens the new **Scan** page (`/scan/:artifactId`), which opens that object's riddle in the visitor's trail, or starts the trail if it isn't started yet. The visitor still types the statue's name to solve the step, steps still open in order, and the riddle can still be opened from the Trail page. The site now has 18 pages. Presence is still not strictly enforced, because the riddle can be opened without scanning.
+
 ---
 
 ## 3. Users and roles
@@ -1225,7 +1227,7 @@ Status column is for the team to fill in during development: Planned / Done / Ve
 
 These are not required by the PDF and not part of the agreed idea. Adding them costs time and defense risk.
 
-- QR codes, NFC, GPS, beacons or photo recognition (see section 2).
+- NFC, GPS, beacons or photo recognition (see section 2). QR codes were added back as a shortcut to the riddle, not as proof of presence.
 - Email sending of any kind (password reset by email, emailed reports). Reports are delivered in the app.
 - Payments.
 - Chat between users.
@@ -1290,7 +1292,7 @@ Internal deadline: one week before each official checkpoint, so a late item neve
 
 ### Trade-offs every member should be able to explain
 
-- Typed answers instead of QR codes: no hardware and no museum permission needed, but presence is not enforced.
+- Typed answers, with the QR code as a shortcut to the riddle: no special hardware needed, but presence is not strictly enforced.
 - JWT access token in memory + rotating refresh token in httpOnly cookie, instead of localStorage tokens: XSS cannot read the refresh token; rotation limits stolen tokens.
 - pg-boss instead of BullMQ with Redis: one fewer managed service; Postgres is enough at this scale.
 - Prisma instead of raw SQL: safe parameterized queries and migrations; complex aggregates use `Prisma.sql`.

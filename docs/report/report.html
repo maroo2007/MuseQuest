@@ -70,14 +70,14 @@
 </section>
 
 <h2>1. Problem and scope</h2>
-<p>Large museums are hard to take in on a first visit. The Grand Egyptian Museum alone shows thousands of objects, and most visitors walk past the ones with the best stories. MuseQuest gives them a reason to stop and look: a trail of riddles, each describing one statue and naming the zone it stands in. The visitor walks there, finds it and types its name. A right answer reveals a fact and opens the next step. Finished trails earn points, a badge, a place on a live leaderboard and a printable certificate.</p>
+<p>Large museums are hard to take in on a first visit. The Grand Egyptian Museum alone shows thousands of objects, and most visitors walk past the ones with the best stories. MuseQuest gives them a reason to stop and look: a trail of riddles, each describing one statue and naming the zone it stands in. The visitor walks there, finds it, scans the QR code beside it to open its riddle (or opens it from the trail page) and types its name. A right answer reveals a fact and opens the next step. Finished trails earn points, a badge, a place on a live leaderboard and a printable certificate.</p>
 <p>Three kinds of people use the system, and each has its own part of the site:</p>
 <ul>
-  <li><b>Visitors</b> sign up, play trails, use hints, and follow their progress, badges and certificates.</li>
-  <li><b>Curators (staff)</b> run one or more museums: they manage artifacts and their photos and accepted answers, build and publish trails, watch visitor activity live, and request engagement reports.</li>
+  <li><b>Visitors</b> sign up, play trails, scan the QR code beside an artifact to open its riddle, use hints, and follow their progress, badges and certificates.</li>
+  <li><b>Curators (staff)</b> run one or more museums: they manage artifacts and their photos and accepted answers, print a QR code for each artifact, build and publish trails, watch visitor activity live, and request engagement reports.</li>
   <li><b>The super admin</b> runs the platform: museums, staff accounts and roles, curator assignments, platform totals and the background job queue.</li>
 </ul>
-<p>The launch content is the Grand Egyptian Museum (26 artifacts on 3 trails) plus a smaller demo trail at the Egyptian Museum in Tahrir. The full requirements are in <code>docs/SRS.md</code>, and low-fidelity wireframes for all 17 pages are in <code>docs/wireframes.md</code>.</p>
+<p>The launch content is the Grand Egyptian Museum (26 artifacts on 3 trails) plus a smaller demo trail at the Egyptian Museum in Tahrir. The full requirements are in <code>docs/SRS.md</code>, and low-fidelity wireframes for all 18 pages are in <code>docs/wireframes.md</code>.</p>
 
 <h2>2. System architecture</h2>
 <figure class="fig">
@@ -131,7 +131,7 @@
 
 <h2>4. API design</h2>
 <ul>
-  <li><b>Shape:</b> REST under <code>/api/v1</code>, 60 operations in all. They are described in OpenAPI 3.1 (<code>docs/openapi.yaml</code>) and served by Swagger UI at <code>/api/docs</code>.</li>
+  <li><b>Shape:</b> REST under <code>/api/v1</code>, 61 operations in all. They are described in OpenAPI 3.1 (<code>docs/openapi.yaml</code>) and served by Swagger UI at <code>/api/docs</code>.</li>
   <li><b>Status codes:</b>
     <ul>
       <li>201 for creates, 204 for deletes, and 202 when a report is queued;</li>
@@ -208,7 +208,7 @@
 
 <h2>7. Frontend</h2>
 <ul>
-  <li><b>Structure:</b> 17 lazy-loaded pages built from shared components: fields, modal, pagination, sortable headers, charts with a table view, leaderboard and state blocks.</li>
+  <li><b>Structure:</b> 18 lazy-loaded pages built from shared components: fields, modal, pagination, sortable headers, charts with a table view, leaderboard and state blocks.</li>
   <li><b>State:</b> server state lives in TanStack Query, the session and toasts in Zustand, and filters and the current page in the URL, so every list view can be bookmarked and shared.</li>
   <li><b>Routing:</b> React Router with guards. <code>RequireAuth</code> sends a signed-out user to sign-in and back again afterwards; the return address is checked against open redirects. <code>RequireRole</code> keeps each role in its own area.</li>
   <li><b>Dashboards:</b>
@@ -228,6 +228,7 @@
       <li>text contrast of at least 4.5:1, and at least 3:1 for field borders.</li>
     </ul>
     Automated axe checks pass on the public, visitor and curator pages at 1440, 768 and 375 px, with no sideways scrolling and no console errors.</li>
+  <li><b>QR codes:</b> the curator's Artifacts page draws each artifact's QR code on a canvas with the <code>qrcode</code> library, with the name underneath, ready to download as a PNG or print. Scanning it with the phone camera opens <code>/scan/&lt;artifactId&gt;</code>. The server (<code>GET /api/v1/me/scan/:artifactId</code>) finds that object's step in the visitor's trails: an open step goes straight to its riddle, an object of a trail not started yet starts that trail, and a later object names the zone to go to first. Step order and points are unchanged, because the answer is still typed on the riddle page.</li>
   <li><b>Opening screen:</b> drawn in the page's HTML so it appears with the first paint: an obelisk whose shadow sweeps the ground like a sundial while the 3D scene loads and its shaders compile in the background. Scrolling into the scene therefore never waits.</li>
   <li><b>Loading and errors:</b> every page has loading skeletons, empty states, and error states with a retry button. When the free API instance is waking up, the client shows a "waking up the server" notice and retries.</li>
   <li><b>The 3D intro:</b> the "How a visit works" section is a small three.js scene: a papyrus unrolls, an ink line walks the trail with the scroll, and at each stop an object folds up off the sheet like a pop-up book. It only renders while the section is on screen, runs at about 60 fps on the production build, and falls back to a still version when the visitor prefers reduced motion or the browser has no WebGL.</li>
@@ -236,19 +237,20 @@
 <h2>8. Testing</h2>
 <table>
   <tr><th>Suite</th><th>Tool</th><th>Tests</th><th>What it covers</th></tr>
-  <tr><td>Backend integration and unit</td><td>Jest + Supertest against a real PostgreSQL</td><td>37</td><td>
+  <tr><td>Backend integration and unit</td><td>Jest + Supertest against a real PostgreSQL</td><td>43</td><td>
     <ul>
       <li>registration and login;</li>
       <li>refresh rotation and reuse detection;</li>
       <li>RBAC and museum scoping;</li>
       <li>validation, including the XSS rule;</li>
       <li>gameplay: answers, hints, step order, badges and certificates;</li>
+      <li>QR scans: starting a trail, the open step, locked steps, objects on several trails, unknown codes;</li>
       <li>staff CRUD and uploads (with storage mocked);</li>
       <li>the report job;</li>
       <li>socket room authorisation and disconnect on demotion;</li>
       <li>answer matching in English and Arabic.</li>
     </ul></td></tr>
-  <tr><td>Frontend components and flows</td><td>Jest + React Testing Library</td><td>14</td><td>route guards, forms with live validation, the riddle flow, the museum directory, the dashboard and shared components</td></tr>
+  <tr><td>Frontend components and flows</td><td>Jest + React Testing Library</td><td>20</td><td>route guards (including the return to the page after sign-in), the QR scan page, forms with live validation, the riddle flow, the museum directory, the dashboard and shared components</td></tr>
   <tr><td>End-to-end</td><td>Playwright + axe</td><td>5 (7 runs)</td><td>
     <ul>
       <li>a visitor finishing a trail;</li>
@@ -282,7 +284,7 @@
   <tr><td>6 to 8+ related entities with one-to-many and many-to-many relations</td><td>Section 3: 17 tables, 4 many-to-many</td></tr>
   <tr><td>Foreign keys, validation, migrations, seed, indexes</td><td>Section 3; <code>server/prisma/</code></td></tr>
   <tr><td>OWASP protections, CORS, secrets in env, rate limiting</td><td>Section 5</td></tr>
-  <tr><td>15 or more automated tests (backend and frontend)</td><td>Section 8: 37 + 14 + 5</td></tr>
+  <tr><td>15 or more automated tests (backend and frontend)</td><td>Section 8: 43 + 20 + 5</td></tr>
   <tr><td>GitHub with feature branches and pull requests</td><td>Section 9</td></tr>
   <tr><td>Cloud hosting, managed DB, HTTPS, CI/CD on <code>main</code>, <code>/api/health</code>, README</td><td>Section 9; <code>README.md</code> (live URLs, architecture, test credentials)</td></tr>
   <tr><td>SRS, ERD, OpenAPI, wireframes</td><td><code>docs/SRS.md</code>, <code>docs/ERD.md</code>, <code>docs/openapi.yaml</code>, <code>docs/wireframes.md</code></td></tr>
@@ -293,7 +295,8 @@
   <li><b>In-memory rate limits:</b> each server instance keeps its own rate-limit counters. That is right for one instance; with several, the counters would move to Postgres or Redis.</li>
   <li><b>Snapshot sockets:</b> a socket keeps the identity it connected with until its token expires or an admin changes the user. Changes that only touch a museum's data do not reconnect anyone.</li>
   <li><b>Database checks:</b> numeric ranges such as non-negative points are validated in the API (Zod) rather than with database CHECK constraints, which Prisma's schema language cannot express.</li>
-  <li><b>Next steps:</b> Arabic-language trails (answer matching already accepts Arabic names), offline play for galleries with weak signal, and a QR check-in at each zone.</li>
+  <li><b>Next steps:</b> Arabic-language trails (answer matching already accepts Arabic names), and offline play for galleries with weak signal.</li>
+  <li><b>QR codes and presence:</b> the printed QR code takes the visitor to the right riddle, but it does not prove they are standing at the object: the riddle can also be opened from the trail page, and a code can be photographed. We accepted this, because the goal is to guide the visit, not to police it.</li>
 </ul>
 
 </body>
