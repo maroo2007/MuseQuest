@@ -126,7 +126,7 @@ export default function Trail() {
                     <strong>
                       <MapPin aria-hidden="true" /> {s.zone}
                     </strong>
-                    <span className="step__meta">Walk to this zone, then open the riddle.</span>
+                    <span className="step__meta">Walk to this zone, then scan the QR code beside the object or open the riddle here.</span>
                   </span>
                   <Link to={`/me/quests/${quest.id}/steps/${s.id}`} className="btn">
                     Open riddle <ArrowRight aria-hidden="true" />
