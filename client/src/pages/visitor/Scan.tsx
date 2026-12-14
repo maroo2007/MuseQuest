@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Lock, QrCode } from 'lucide-react';
+import { Flag, Lock, QrCode } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import type { ScanResult } from '../../lib/types';
 import { EmptyState, ErrorState, LoadingBlock } from '../../components/States';
@@ -42,36 +42,36 @@ export default function Scan() {
     body = <LoadingBlock lines={4} label="Opening the riddle" />;
   } else {
     const r = q.data;
-    if (r.status === 'OPEN' || r.status === 'SOLVED') {
+    if (r.status !== 'LOCKED') {
       return <Navigate to={`/me/quests/${r.questId}/steps/${r.stepId}`} replace />;
     }
-    body =
-      r.status === 'LOCKED' ? (
-        <EmptyState
-          icon={<Lock aria-hidden="true" />}
-          title="Not this one yet"
-          action={
-            <Link to={`/me/quests/${r.questId}`} className="btn btn--sm">
-              Open the trail
-            </Link>
-          }
-        >
-          This object comes later in “{r.questTitle}”. Solve the steps before it first.
-          {r.nextZone ? ` Your next stop: ${r.nextZone}.` : null}
-        </EmptyState>
-      ) : r.status === 'NOT_STARTED' ? (
-        <EmptyState
-          icon={<QrCode aria-hidden="true" />}
-          title="Start the trail first"
-          action={
-            <Link to={`/museums/${r.museum.slug}`} className="btn btn--sm">
-              See trails at {r.museum.name}
-            </Link>
-          }
-        >
-          This object is on the trail “{r.questTitle}”. Start it from the museum page, then come back to this code when you reach it.
-        </EmptyState>
-      ) : null;
+    body = r.started ? (
+      <EmptyState
+        icon={<Flag aria-hidden="true" />}
+        title="Trail started"
+        action={
+          <Link to={`/me/quests/${r.questId}`} className="btn btn--sm">
+            Open the trail
+          </Link>
+        }
+      >
+        You’ve started “{r.questTitle}”. This object comes later on the trail, so begin at the first stop.
+        {r.nextZone ? ` Your first stop: ${r.nextZone}.` : null}
+      </EmptyState>
+    ) : (
+      <EmptyState
+        icon={<Lock aria-hidden="true" />}
+        title="Not this one yet"
+        action={
+          <Link to={`/me/quests/${r.questId}`} className="btn btn--sm">
+            Open the trail
+          </Link>
+        }
+      >
+        This object comes later in “{r.questTitle}”. Solve the steps before it first.
+        {r.nextZone ? ` Your next stop: ${r.nextZone}.` : null}
+      </EmptyState>
+    );
   }
   return <div className="wrap page-pad">{body}</div>;
 }

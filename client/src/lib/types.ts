@@ -274,5 +274,5 @@ export type { Role, SessionUser };
 /** GET /me/scan/:artifactId: which step of the visitor's trails a scanned object is. */
 export type ScanResult =
   | { status: 'OPEN' | 'SOLVED'; questId: string; questTitle: string; stepId: string }
-  | { status: 'LOCKED'; questId: string; questTitle: string; nextZone: string | null }
-  | { status: 'NOT_STARTED'; questId: string; questTitle: string; museum: { name: string; slug: string } };
+  /** started: this scan started the trail (the object is a later step, so it stays locked) */
+  | { status: 'LOCKED'; questId: string; questTitle: string; nextZone: string | null; started: boolean };

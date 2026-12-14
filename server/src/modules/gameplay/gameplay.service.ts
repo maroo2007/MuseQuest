@@ -576,15 +576,16 @@ export async function submitAnswer(user: AuthUser, questId: string, stepId: stri
 
 export type ScanResult =
   | { status: 'OPEN' | 'SOLVED'; questId: string; questTitle: string; stepId: string }
-  | { status: 'LOCKED'; questId: string; questTitle: string; nextZone: string | null }
-  | { status: 'NOT_STARTED'; questId: string; questTitle: string; museum: { name: string; slug: string } };
+  | { status: 'LOCKED'; questId: string; questTitle: string; nextZone: string | null; started: boolean };
 
 /**
  * Resolves the QR code beside an artifact to a step in one of the visitor's trails.
  * Picks, in order: the open step of a trail in progress; the first step of a trail not
- * started yet (the scan starts it); a step already solved; a step still locked; a later
- * step of a trail not started. The riddle itself still comes from openStep, so the
- * lock and publish rules are the same as for the Open riddle button.
+ * started yet; a step already solved; a step still locked; a later step of a trail not
+ * started yet. A trail not started yet is started by the scan; when the object is a later
+ * step it stays locked (steps open in order) and the answer names the first zone. The
+ * riddle itself still comes from openStep, so the lock and publish rules are the same as
+ * for the Open riddle button.
  */
 export async function scanArtifact(user: AuthUser, artifactId: string): Promise<ScanResult> {
   const steps = await prisma.questStep.findMany({
@@ -631,9 +632,22 @@ export async function scanArtifact(user: AuthUser, artifactId: string): Promise<
   const locked = candidates.find((c) => c.state === 'LOCKED');
   if (locked) {
     const next = locked.quest.steps.find((x) => !locked.solved!.has(x.id));
-    return { status: 'LOCKED', questId: locked.quest.id, questTitle: locked.quest.title, nextZone: next?.artifact.zone ?? null };
+    return {
+      status: 'LOCKED',
+      questId: locked.quest.id,
+      questTitle: locked.quest.title,
+      nextZone: next?.artifact.zone ?? null,
+      started: false,
+    };
   }
 
   const later = candidates[0];
-  return { status: 'NOT_STARTED', questId: later.quest.id, questTitle: later.quest.title, museum: later.quest.museum };
+  await startQuest(user.id, later.quest.id);
+  return {
+    status: 'LOCKED',
+    questId: later.quest.id,
+    questTitle: later.quest.title,
+    nextZone: later.quest.steps[0]?.artifact.zone ?? null,
+    started: true,
+  };
 }
