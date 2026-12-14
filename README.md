@@ -49,7 +49,7 @@ flowchart LR
 - One Express process serves the REST API, the Socket.IO server and the pg-boss job workers.
 - The database has 17 tables with 4 many-to-many relationships. The ERD, columns, indexes and delete rules are in [`docs/ERD.md`](docs/ERD.md); the Prisma schema and migration are in `server/prisma/`.
 - The API contract is [`docs/openapi.yaml`](docs/openapi.yaml) (OpenAPI 3.1), served by Swagger UI at `/api/docs`.
-- The requirements are in [`docs/SRS.md`](docs/SRS.md) and the low-fidelity wireframes for all 17 pages in [`docs/wireframes.md`](docs/wireframes.md).
+- The requirements are in [`docs/SRS.md`](docs/SRS.md) and the low-fidelity wireframes for all 18 pages in [`docs/wireframes.md`](docs/wireframes.md).
 - The final technical report is [`docs/MuseQuest-Technical-Report.pdf`](docs/MuseQuest-Technical-Report.pdf); rebuild it with `npm run report` after changing `docs/report/report.html`.
 
 ### Artifact QR codes
@@ -107,8 +107,8 @@ The site runs at http://localhost:5173 and the API at http://localhost:4000. The
 
 | Suite | Command | Count |
 |---|---|---|
-| Backend integration and unit (Jest + Supertest) | `npm test --workspace server` | 37 passing |
-| Frontend components and flows (Jest + React Testing Library) | `npm test --workspace client` | 14 passing |
+| Backend integration and unit (Jest + Supertest) | `npm test --workspace server` | 43 passing |
+| Frontend components and flows (Jest + React Testing Library) | `npm test --workspace client` | 20 passing |
 | End to end (Playwright + axe) | `npm run e2e --workspace client` | 5 tests, 7 runs passing |
 
 The backend tests start their own throwaway Postgres (or use `DATABASE_URL_TEST`). The end-to-end tests need the database, API and client running, and run once at 1440 px plus the accessibility test again at 768 and 375 px. That test runs axe (WCAG 2.1 A and AA) on Home, Museums, a Riddle page and the curator Overview, and fails on any console error. The suite signs in more than 10 times, so set `AUTH_RATE_LIMIT_MAX=100` in `server/.env` for local runs; production keeps the limit at 10 per 15 minutes.

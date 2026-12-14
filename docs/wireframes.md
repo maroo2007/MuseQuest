@@ -1,6 +1,6 @@
 # MuseQuest: Low-fidelity wireframes
 
-Milestone 1 deliverable. Layouts for all 17 pages listed in `MuseQuest Master Document.md` section 7 (written "MD 7" below), each at desktop (1440 px) and mobile (375 px). There is no Scan page; visitors answer by typing the statue's name (MD 2).
+Milestone 1 deliverable. Layouts for all 18 pages: the 17 listed in `MuseQuest Master Document.md` section 7 (written "MD 7" below) and the Scan page added with the QR codes (section 18), each at desktop (1440 px) and mobile (375 px). Visitors answer by typing the statue's name; the QR code beside an artifact only opens its riddle.
 
 These drawings follow the built interface: a white site header, dark bands for the curator and admin workspaces, an orange accent for trails and primary actions, and a cream footer. They show structure and content order, not final styling. Sample names and numbers are placeholders; `####` stands for a value that comes from the API.
 
@@ -1051,7 +1051,7 @@ Curator and super admin (MD 7, page 11).
 │                                    ‹ Previous  [1]  2  Next ›                                    │
 │                                                                                                  │
 │               ┌─ modal: Edit artifact ───────────────────────────────┐                           │
-│               │  Details   Photos (2)   Accepted answers (6)         │                           │
+│               │  Details   Photos (2)   Accepted answers (6)  QR code│                           │
 │               │                         ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾         │                           │
 │               │ EN  akhenaten                          [ × ]         │                           │
 │               │ EN  akhenaton                          [ × ]         │                           │
@@ -1071,6 +1071,18 @@ Curator and super admin (MD 7, page 11).
 │               │              └ ─ ─ ─ ─ ─ ─ ─ ┘  WebP, up to 5 MB     │                           │
 │               │ Alt text [ Describe the photo in a few words ]       │                           │
 │               │                                 [ Upload photo ]     │                           │
+│               └──────────────────────────────────────────────────────┘                           │
+│                                                                                                  │
+│               ┌─ QR code tab ────────────────────────────────────────┐                           │
+│               │ Print this and place it beside the object.           │                           │
+│               │ ┌──────────┐                                         │                           │
+│               │ │ ▓▓ ░ ▓▓  │   Visitors scan it with the phone       │                           │
+│               │ │ ░ ▓▓ ░ ▓ │   camera to open this object's          │                           │
+│               │ │ ▓▓ ░ ▓▓  │   riddle on their trail.                │                           │
+│               │ └──────────┘                                         │                           │
+│               │   Akhenaten          (name under the code)           │                           │
+│               │ Opens https://.../scan/<artifactId>                  │                           │
+│               │              [ Download PNG ]  ( Print )             │                           │
 │               └──────────────────────────────────────────────────────┘                           │
 │                                                                                                  │
 │ ┌──────────────────────────────────────────────────────────────────────────────────────────────┐ │
@@ -1642,3 +1654,67 @@ Any URL that matches no route (MD 7, page 17).
 Main interaction. A short message and two ways out: Home and Museums. The browser title is "Page not found".
 
 States. This page loads no data, so it has no loading, empty or error state.
+
+## 18. Scan `/scan/:artifactId`
+
+Visitors only. The page a printed artifact QR code opens (added with the QR codes; SRS page 18).
+
+### Desktop
+
+```text
+┌─ desktop 1440 ───────────────────────────────────────────────────────────────────────────────────┐
+│ (◆) MuseQuest    Museums  How it works  Leaderboard  My quests                            Omar ▾ │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────── │
+│                                                                                                  │
+│                                                                                                  │
+│                                        ┌──────────┐                                              │
+│                                        │   lock   │   icon (QR, flag or lock)                    │
+│                                        └──────────┘                                              │
+│                                                                                                  │
+│                                        NOT THIS ONE YET                                          │
+│                                                                                                  │
+│                This object comes later in "Faces of the First Kings". Solve the                  │
+│                        steps before it first. Your next stop: Grand Staircase.                   │
+│                                                                                                  │
+│                                        [ Open the trail ]                                        │
+│                                                                                                  │
+│                                                                                                  │
+│ ┌──────────────────────────────────────────────────────────────────────────────────────────────┐ │
+│ │ footer, cream background, same as on Home                                                    │ │
+│ └──────────────────────────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Mobile
+
+```text
+┌─ mobile 375 ─────────────────────┐
+│ (◆) MuseQuest               ◯  ≡ │
+│ ──────────────────────────────── │
+│                                  │
+│           ┌────────┐             │
+│           │  lock  │             │
+│           └────────┘             │
+│ NOT THIS ONE YET                 │
+│                                  │
+│ This object comes later in       │
+│ "Faces of the First Kings".       │
+│ Solve the steps before it        │
+│ first. Your next stop: Grand     │
+│ Staircase.                       │
+│                                  │
+│ [      Open the trail      ]     │
+│                                  │
+│ ┌──────────────────────────────┐ │
+│ │ cream footer, as on Home     │ │
+│ └──────────────────────────────┘ │
+└──────────────────────────────────┘
+```
+
+Main interaction. The visitor scans the QR code beside an object with the phone's own camera, and the link opens this page. If that object is the open step of their trail (or the first step of a trail not started, which the scan starts), the page goes straight to the Riddle page without showing anything. Otherwise it explains where to go:
+
+- "Not this one yet": a later object of a trail in progress, with the zone of the next stop.
+- "Trail started": a later object of a trail the scan just started, with the zone of the first stop.
+- "This code isn't on a trail": the object is on no published trail, with a link back to My quests.
+
+States. Loading shows "Opening the riddle" placeholders. A signed-out visitor is sent to Sign in and comes back here afterwards. Other errors show the standard error block with Retry.

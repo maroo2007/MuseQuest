@@ -8,7 +8,7 @@ Every requirement below traces to a section of `MuseQuest Master Document.md` (w
 
 ### 1.1 Purpose
 
-This document states what MuseQuest must do and the conditions it must do it under. It is written for the four team members who build the system, for the instructor who grades Milestone 1, and as the checklist used before each later milestone. The companion Milestone 1 documents are `docs/ERD.md` (data model), `docs/openapi.yaml` (REST contract) and `docs/wireframes.md` (low-fidelity layouts of all 17 pages).
+This document states what MuseQuest must do and the conditions it must do it under. It is written for the four team members who build the system, for the instructor who grades Milestone 1, and as the checklist used before each later milestone. The companion Milestone 1 documents are `docs/ERD.md` (data model), `docs/openapi.yaml` (REST contract) and `docs/wireframes.md` (low-fidelity layouts of all 18 pages).
 
 ### 1.2 Scope
 
@@ -18,7 +18,7 @@ Museum staff (curators) write the trails from their own artifacts, upload photos
 
 One platform hosts many museums. A super admin creates museums and staff accounts and watches platform totals and background jobs. The launch content is the Grand Egyptian Museum (GEM) in Giza: 26 artifacts on 3 trails (MD 23).
 
-The system has 17 pages (MD 7). An earlier design used printed QR codes beside each artifact and a Scan page. That design was dropped because placing codes in the museum needs permission and physical work. Visitors now type the statue's name instead, and the Scan page no longer exists (MD 2).
+The system has 18 pages (MD 7). Every artifact also has a printable QR code. The curator prints it from the Artifacts page and places it beside the object. A visitor who scans it with the phone camera lands on the Scan page, which opens that object's riddle in their trail. The QR code is a shortcut to the right riddle, not the answer: the visitor still types the statue's name to solve the step, and steps still open in order. An earlier plan dropped QR codes in favour of typed names only (MD 2); they were later added back as a second way to open a riddle, next to the button on the Trail page.
 
 ### 1.3 Definitions and glossary
 
@@ -77,9 +77,10 @@ Sign-up always creates a visitor. Curators and super admins are created only by 
 | See live leaderboards | Yes | Yes | Yes | Yes |
 | Create an account | Yes | No (redirected) | No (redirected) | No (redirected) |
 | Start a trail, open riddles in order, use hints, answer | No | Yes | No | No |
+| Scan an artifact QR code to open its riddle | Signs in first, then comes back | Yes | No | No |
 | See own points, rank, badges, certificates | No | Yes | No | No |
 | Appear on leaderboards | No | Yes | No | No |
-| Manage artifacts, photos, accepted answers | No | No | Assigned museums only | All museums |
+| Manage artifacts, photos, accepted answers, print QR codes | No | No | Assigned museums only | All museums |
 | Build, publish and unpublish trails | No | No | Assigned museums only | All museums |
 | See Overview dashboard, Visitor activity, Reports | No | No | Assigned museums only | All museums |
 | Request a custom report | No | No | Assigned museums only | All museums |
@@ -108,7 +109,8 @@ A curator who calls a route for a museum they are not assigned to gets 403 or 40
 
 ### 2.5 Assumptions and dependencies
 
-- Presence at the object is not technically enforced. The riddle and the next-zone clue send the visitor to a named zone, but nothing proves they are standing there. A visitor who already knows the answers can solve a trail from home. This is an accepted trade-off of dropping QR codes and is stated in the final report (MD 2, MD 19).
+- Presence at the object is not strictly enforced. The QR code beside each artifact opens its riddle, but the riddle can also be opened from the Trail page and a printed code can be photographed, so nothing proves the visitor is standing there. A visitor who already knows the answers can solve a trail from home. This is an accepted trade-off and is stated in the final report (MD 2, MD 19).
+- The museum allows the printed QR labels to be placed beside the objects. Without them, the trail still works from the Trail page.
 - The GEM content marked "check" in MD 23 is accurate enough for launch, and one museum visit will confirm or replace those stops before the defense (MD 21).
 - Visitors have a phone with a browser and a data connection inside the museum.
 - Supabase, Render, Vercel and Cloudinary stay available on the plans the team uses. On Render's free plan the service sleeps after inactivity (see NFR-21).
@@ -218,6 +220,19 @@ A curator who calls a route for a museum they are not assigned to gets 403 or 40
 | FR-52 | When the last step is solved, the page shows the certificate: visitor name, trail, museum, date, certificate code and badge, with a Print button that uses a print stylesheet. | MD 5, MD 7 |
 | FR-53 | Opening a locked step shows "This riddle is still locked" with a link back to the Trail page, and no riddle text. | MD 5, MD 11.5 |
 
+#### Page 18: Scan `/scan/:artifactId`
+
+The page a printed artifact QR code opens. Visitors only; a signed-out visitor signs in or creates an account and comes straight back.
+
+| ID | Requirement | Source |
+|---|---|---|
+| FR-144 | The page calls `GET /me/scan/:artifactId`, which finds the step that object is in the visitor's published trails. If that step is open or already solved, the page goes straight to its Riddle page. | QR addition |
+| FR-145 | Scanning any object of a trail the visitor has not started starts that trail. If the object is the first step, its riddle opens. If it is a later step, the page says "Trail started" and names the zone of the first stop, because steps still open in order. | QR addition |
+| FR-146 | Scanning a later object of a trail in progress shows "Not this one yet" with the zone of the next unsolved step and a link to the Trail page. No riddle text is sent for a locked step. | QR addition, MD 11.5 |
+| FR-147 | When the object is on several trails, the server prefers the trail where it is the open step, then a trail not started where it is the first step, then a solved step, then a locked one. | QR addition |
+| FR-148 | An object on no published trail, or an unknown code, returns 404 `ARTIFACT_NOT_ON_TRAIL` and the page says "This code isn't on a trail" with a link back to My quests. | QR addition |
+| FR-149 | Points, hints and logging are unchanged: the scan only opens the riddle, and the step is solved by typing the answer on the Riddle page. | QR addition |
+
 ### 3.4 Curator pages
 
 All curator pages sit under `/staff/:museumId/...` inside a dark band that holds a museum selector and five tabs: Overview, Visitor activity, Artifacts, Trails, Reports. Changing the museum keeps the current tab (MD 7).
@@ -255,6 +270,7 @@ All curator pages sit under `/staff/:museumId/...` inside a dark band that holds
 | FR-67 | Accepted answers: a list of names in English and Arabic (1 to 20 items) that can be added to and removed. Two entries that normalize to the same value are rejected with 409. Arabic entries display right to left. | MD 6, MD 7, MD 11.6 |
 | FR-68 | A "test an answer" box sends text to `POST /staff/artifacts/:id/answers/test` and shows Correct, Close or Wrong, using the same matcher as gameplay. | MD 7 |
 | FR-69 | Deleting an artifact that is used in any trail step is blocked with 409 `ARTIFACT_IN_USE` and the message "It is used in a trail. Remove it from every trail first." | MD 7, MD 11.6 |
+| FR-150 | A "QR code" tab in the edit dialog draws the artifact's QR code (it opens `/scan/<artifactId>` on the site) with the artifact's name under it, sharp enough to print at about 8 cm. Download PNG and Print buttons are provided. If the artifact is not on any trail yet, a notice says scanning it will report that. | QR addition |
 
 #### Page 12: Trails `/staff/:museumId/quests`
 
@@ -462,7 +478,7 @@ Report building runs in a background job, so a long date range never blocks an H
 |---|---|---|
 | NFR-25 | The code is a monorepo with `client/`, `server/`, `shared/` (Zod schemas and types used by both sides) and `e2e/`. The server is split into modules per domain. | MD 9 |
 | NFR-26 | TypeScript throughout. CI runs ESLint, `tsc --noEmit`, tests and builds on every pull request and push to `main`. | MD 16.2 |
-| NFR-27 | At least 15 automated tests pass in CI; 31 are planned: 18 backend (Jest + Supertest against a real PostgreSQL container), 8 frontend (Jest + React Testing Library), 5 end-to-end (Playwright). | MD 15 |
+| NFR-27 | At least 15 automated tests pass in CI. There are 68: 43 backend (Jest + Supertest against a real PostgreSQL container), 20 frontend (Jest + React Testing Library), 5 end-to-end (Playwright). | MD 15 |
 | NFR-28 | Work goes through feature branches and pull requests with at least one reviewer from another member. Commits follow Conventional Commits. `main` is protected. | MD 16.2, MD 20 |
 | NFR-29 | Database column lengths match the Zod limits used for validation. | MD 10.4 |
 | NFR-30 | The API contract in `docs/openapi.yaml` is kept in step with the code and served by Swagger UI at `/api/docs` outside production. | MD 8, MD 11 |
@@ -510,8 +526,8 @@ Frontend on Vercel (deploys `main`; pull requests get preview URLs; a rewrite se
 
 The following are not built (MD 18):
 
-- QR codes, NFC, GPS, Bluetooth beacons or photo recognition to prove presence.
-- A Scan page.
+- NFC, GPS, Bluetooth beacons or photo recognition to prove presence. The QR codes open riddles but do not prove presence (section 2.5).
+- Scanning inside the site with the camera. Visitors scan with the phone's own camera app, which opens the link.
 - Email of any kind, including password reset and emailed reports. Reports are delivered in the app.
 - Payments.
 - Chat between users.
