@@ -30,19 +30,21 @@ describe('scanning an artifact QR code', () => {
     expect(answer.body).toMatchObject({ result: 'CORRECT', pointsAwarded: 150 });
   });
 
-  it('a later object of a trail not started yet does not start it', async () => {
-    const { quest, artifacts, museum } = await gameFixture();
+  it('a later object of a trail not started yet starts the trail and names the first zone', async () => {
+    const { quest, artifacts } = await gameFixture();
     const { visitor: v, auth } = await visitor();
 
     const res = await scan(artifacts.hat.id, auth);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      status: 'NOT_STARTED',
-      questId: quest.id,
-      questTitle: quest.title,
-      museum: { name: museum.name, slug: museum.slug },
-    });
-    expect(await prisma.questProgress.count({ where: { userId: v.id } })).toBe(0);
+    expect(res.body).toEqual({ status: 'LOCKED', questId: quest.id, questTitle: quest.title, nextZone: 'Hall A', started: true });
+    expect(JSON.stringify(res.body)).not.toContain('Riddle number');
+    const progress = await prisma.questProgress.findMany({ where: { userId: v.id } });
+    expect(progress.map((p) => [p.questId, p.status])).toEqual([[quest.id, 'IN_PROGRESS']]);
+
+    // the trail is now started: step 1 is open as usual, step 3 stays locked
+    const trail = await request(app).get(`/api/v1/me/quests/${quest.id}`).set(auth);
+    expect(trail.body.steps.map((s: { state: string }) => s.state)).toEqual(['OPEN', 'LOCKED', 'LOCKED']);
+    expect((await scan(artifacts.hat.id, auth)).body).toMatchObject({ status: 'LOCKED', started: false });
   });
 
   it('follows the trail: open, then solved; a step further on is locked and names the next zone', async () => {
@@ -53,7 +55,7 @@ describe('scanning an artifact QR code', () => {
     expect((await scan(artifacts.r2.id, auth)).body.status).toBe('OPEN');
 
     const locked = await scan(artifacts.hat.id, auth);
-    expect(locked.body).toEqual({ status: 'LOCKED', questId: quest.id, questTitle: quest.title, nextZone: 'Hall A' });
+    expect(locked.body).toEqual({ status: 'LOCKED', questId: quest.id, questTitle: quest.title, nextZone: 'Hall A', started: false });
     expect(JSON.stringify(locked.body)).not.toContain('Riddle number');
 
     await request(app).post(`/api/v1/me/quests/${quest.id}/steps/${s1.id}/answer`).set(auth).send({ answer: 'ramses ii' });

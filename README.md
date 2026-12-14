@@ -54,7 +54,7 @@ flowchart LR
 
 ### Artifact QR codes
 
-Every artifact has a printable QR code with its name underneath (curator Artifacts page → Edit → QR code → Download PNG or Print). The code opens `/scan/<artifactId>` on the site. A signed-out visitor signs in or creates an account first and comes straight back. The server (`GET /api/v1/me/scan/:artifactId`) finds the step that object is in the visitor's trails: the open step goes straight to its riddle, scanning the first object of a trail starts that trail, a later object says which zone comes next. Points are earned the same way as before, by answering the riddle.
+Every artifact has a printable QR code with its name underneath (curator Artifacts page → Edit → QR code → Download PNG or Print). The code opens `/scan/<artifactId>` on the site. A signed-out visitor signs in or creates an account first and comes straight back. The server (`GET /api/v1/me/scan/:artifactId`) finds the step that object is in the visitor's trails: the open step goes straight to its riddle; scanning any object of a trail the visitor hasn't started starts that trail (the first object opens its riddle, a later one says where the trail begins, since steps still open in order); a later object of a trail in progress says which zone comes next. Points are earned the same way as before, by answering the riddle.
 
 ### The three advanced workflows
 
