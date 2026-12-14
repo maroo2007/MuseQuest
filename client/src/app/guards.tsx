@@ -19,8 +19,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const loc = useLocation();
   if (status === 'booting') return <Booting />;
   if (!user) {
-    const next = encodeURIComponent(loc.pathname + loc.search);
-    return <Navigate to={`/signin?next=${next}`} replace />;
+    // The page-transition animation keeps this page on screen for a moment after the redirect,
+    // when the location is already /signin?next=...; keep that next instead of wrapping it again.
+    const next = loc.pathname === '/signin' ? (new URLSearchParams(loc.search).get('next') ?? '/') : loc.pathname + loc.search;
+    return <Navigate to={`/signin?next=${encodeURIComponent(next)}`} replace />;
   }
   return <>{children}</>;
 }
@@ -45,6 +47,9 @@ export function PublicOnly({ children }: { children: ReactNode }) {
   const loc = useLocation();
   if (status === 'booting') return <Booting />;
   if (user) {
+    // Only /signin and /signup use this guard. Anywhere else, this is the old page fading out
+    // after the redirect already happened: don't redirect again (it would drop ?next=).
+    if (loc.pathname !== '/signin' && loc.pathname !== '/signup') return null;
     const next = new URLSearchParams(loc.search).get('next');
     return <Navigate to={next && next.startsWith('/') && !next.startsWith('//') ? next : homeFor(user.role)} replace />;
   }
