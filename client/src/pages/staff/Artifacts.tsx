@@ -12,6 +12,7 @@ import { img } from '../../lib/format';
 import { useDebounced, useUrlState } from '../../lib/useUrlState';
 import { Modal } from '../../components/Modal';
 import { Pagination } from '../../components/Pagination';
+import { ArtifactQr } from '../../components/ArtifactQr';
 import { TextAreaField, TextField } from '../../components/Field';
 import { EmptyState, ErrorState, LoadingBlock } from '../../components/States';
 import { toast } from '../../stores/uiStore';
@@ -351,7 +352,7 @@ function Answers({ a }: { a: ArtifactDetail }) {
 
 function Editor({ id, museumId, onClose }: { id: string; museumId: string; onClose: () => void }) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<'details' | 'photos' | 'answers'>('details');
+  const [tab, setTab] = useState<'details' | 'photos' | 'answers' | 'qr'>('details');
   const q = useQuery({ queryKey: ['staff', 'artifact', id], queryFn: () => api<{ artifact: ArtifactDetail }>(`/staff/artifacts/${id}`) });
   const del = useMutation({
     mutationFn: () => api(`/staff/artifacts/${id}`, { method: 'DELETE' }),
@@ -374,6 +375,7 @@ function Editor({ id, museumId, onClose }: { id: string; museumId: string; onClo
     ['details', 'Details'],
     ['photos', `Photos (${a.photos.length})`],
     ['answers', `Accepted answers (${a.answers.length})`],
+    ['qr', 'QR code'],
   ] as const;
   // arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern)
   const onTabKey = (e: KeyboardEvent) => {
@@ -404,7 +406,15 @@ function Editor({ id, museumId, onClose }: { id: string; museumId: string; onClo
         ))}
       </div>
       <div role="tabpanel" id="artifact-panel" aria-labelledby={`tab-${tab}`} className="editor__panel">
-        {tab === 'details' ? <ArtifactForm initial={a} museumId={museumId} onSaved={() => undefined} /> : tab === 'photos' ? <Photos a={a} /> : <Answers a={a} />}
+        {tab === 'details' ? (
+          <ArtifactForm initial={a} museumId={museumId} onSaved={() => undefined} />
+        ) : tab === 'photos' ? (
+          <Photos a={a} />
+        ) : tab === 'answers' ? (
+          <Answers a={a} />
+        ) : (
+          <ArtifactQr id={a.id} name={a.name} onTrail={a.stepCount > 0} />
+        )}
       </div>
       <div className="editor__danger">
         <p className="muted">{a.stepCount > 0 ? `Used in ${a.stepCount} trail step${a.stepCount > 1 ? 's' : ''}, so it cannot be deleted.` : 'Not used in any trail.'}</p>

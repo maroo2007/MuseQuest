@@ -571,3 +571,69 @@ export async function submitAnswer(user: AuthUser, questId: string, stepId: stri
   };
 }
 
+
+// ---------------------------------------------------------------- QR scan
+
+export type ScanResult =
+  | { status: 'OPEN' | 'SOLVED'; questId: string; questTitle: string; stepId: string }
+  | { status: 'LOCKED'; questId: string; questTitle: string; nextZone: string | null }
+  | { status: 'NOT_STARTED'; questId: string; questTitle: string; museum: { name: string; slug: string } };
+
+/**
+ * Resolves the QR code beside an artifact to a step in one of the visitor's trails.
+ * Picks, in order: the open step of a trail in progress; the first step of a trail not
+ * started yet (the scan starts it); a step already solved; a step still locked; a later
+ * step of a trail not started. The riddle itself still comes from openStep, so the
+ * lock and publish rules are the same as for the Open riddle button.
+ */
+export async function scanArtifact(user: AuthUser, artifactId: string): Promise<ScanResult> {
+  const steps = await prisma.questStep.findMany({
+    where: { artifactId, quest: { status: 'PUBLISHED', museum: { isActive: true } } },
+    orderBy: [{ quest: { publishedAt: 'asc' } }, { questId: 'asc' }],
+    select: {
+      id: true,
+      quest: {
+        select: {
+          id: true,
+          title: true,
+          museum: { select: { name: true, slug: true } },
+          steps: { orderBy: { position: 'asc' }, select: { id: true, artifact: { select: { zone: true } } } },
+        },
+      },
+    },
+  });
+  if (!steps.length) throw notFound('This object is not on any trail right now', 'ARTIFACT_NOT_ON_TRAIL');
+
+  const progress = await prisma.questProgress.findMany({
+    where: { userId: user.id, questId: { in: steps.map((s) => s.quest.id) } },
+    select: { questId: true, completions: { select: { stepId: true } } },
+  });
+  const solvedByQuest = new Map(progress.map((p) => [p.questId, new Set(p.completions.map((c) => c.stepId))]));
+
+  const candidates = steps.map((s) => {
+    const solved = solvedByQuest.get(s.quest.id) ?? null;
+    const index = s.quest.steps.findIndex((x) => x.id === s.id);
+    return { step: s, quest: s.quest, solved, isFirst: index === 0, state: solved ? computeStates(s.quest.steps, solved)[index] : null };
+  });
+
+  const open = candidates.find((c) => c.state === 'OPEN');
+  if (open) return { status: 'OPEN', questId: open.quest.id, questTitle: open.quest.title, stepId: open.step.id };
+
+  const startable = candidates.find((c) => c.state === null && c.isFirst);
+  if (startable) {
+    await startQuest(user.id, startable.quest.id);
+    return { status: 'OPEN', questId: startable.quest.id, questTitle: startable.quest.title, stepId: startable.step.id };
+  }
+
+  const solved = candidates.find((c) => c.state === 'SOLVED');
+  if (solved) return { status: 'SOLVED', questId: solved.quest.id, questTitle: solved.quest.title, stepId: solved.step.id };
+
+  const locked = candidates.find((c) => c.state === 'LOCKED');
+  if (locked) {
+    const next = locked.quest.steps.find((x) => !locked.solved!.has(x.id));
+    return { status: 'LOCKED', questId: locked.quest.id, questTitle: locked.quest.title, nextZone: next?.artifact.zone ?? null };
+  }
+
+  const later = candidates[0];
+  return { status: 'NOT_STARTED', questId: later.quest.id, questTitle: later.quest.title, museum: later.quest.museum };
+}

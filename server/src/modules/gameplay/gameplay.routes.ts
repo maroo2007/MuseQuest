@@ -39,6 +39,12 @@ meRouter.post('/quests/:questId/steps/:stepId/answer', answerLimiter, async (req
   res.json(await game.submitAnswer(req.user!, param(req, 'questId'), param(req, 'stepId'), answer));
 });
 
+// The QR code beside an artifact opens /scan/:artifactId in the app, which asks this
+// endpoint which step of the visitor's trails that object is.
+meRouter.get('/scan/:artifactId', async (req, res) => {
+  res.json(await game.scanArtifact(req.user!, param(req, 'artifactId')));
+});
+
 meRouter.get('/certificates/:code', async (req, res) => {
   res.json({ certificate: await game.myCertificate(req.user!.id, param(req, 'code')) });
 });

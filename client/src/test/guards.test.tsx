@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { RequireAuth, RequireRole } from '../app/guards';
+import { PublicOnly, RequireAuth, RequireRole } from '../app/guards';
 import { useUiStore } from '../stores/uiStore';
 import { makeUser, renderAt, signInAs } from './utils';
 
@@ -19,6 +19,29 @@ describe('route guards', () => {
     );
     expect(screen.queryByText('secret trail')).not.toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent(`/signin?next=${encodeURIComponent('/me/quests/abc?x=1')}`);
+  });
+
+  it('RequireAuth still on screen at /signin (page fading out) keeps next instead of wrapping it again', () => {
+    signInAs(null);
+    const next = encodeURIComponent('/scan/a1');
+    renderAt(
+      <RequireAuth>
+        <p>secret trail</p>
+      </RequireAuth>,
+      { route: `/signin?next=${next}`, path: '/signin' },
+    );
+    expect(screen.getByTestId('location')).toHaveTextContent(`/signin?next=${next}`);
+  });
+
+  it('PublicOnly still on screen after leaving Sign in (page fading out) does not redirect again', () => {
+    signInAs(makeUser('VISITOR'));
+    renderAt(
+      <PublicOnly>
+        <p>sign in form</p>
+      </PublicOnly>,
+      { route: '/scan/a1', path: '/scan/:id' },
+    );
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/scan\/a1$/);
   });
 
   // master doc test 20

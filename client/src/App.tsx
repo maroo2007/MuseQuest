@@ -14,6 +14,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const MyQuests = lazy(() => import('./pages/visitor/MyQuests'));
 const Trail = lazy(() => import('./pages/visitor/Trail'));
 const Riddle = lazy(() => import('./pages/visitor/Riddle'));
+const Scan = lazy(() => import('./pages/visitor/Scan'));
 const Overview = lazy(() => import('./pages/staff/Overview'));
 const Activity = lazy(() => import('./pages/staff/Activity'));
 const Artifacts = lazy(() => import('./pages/staff/Artifacts'));
@@ -55,6 +56,8 @@ export const routes = [
       { path: '/me', element: visitor(<MyQuests />) },
       { path: '/me/quests/:questId', element: visitor(<Trail />) },
       { path: '/me/quests/:questId/steps/:stepId', element: visitor(<Riddle />) },
+      // printed beside each artifact as a QR code
+      { path: '/scan/:artifactId', element: visitor(<Scan />) },
       {
         path: '/staff',
         element: (

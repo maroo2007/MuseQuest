@@ -784,6 +784,36 @@ paths:
         '200': { description: OK, content: { application/json: { schema: { type: object, properties: { certificate: { $ref: '#/components/schemas/Certificate' } } } } } }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /api/v1/me/scan/{artifactId}:
+    get:
+      tags: [Gameplay]
+      summary: Resolve a scanned artifact QR code to a step of my trails
+      description: >-
+        The QR code beside an artifact opens /scan/{artifactId} in the app, which calls this.
+        OPEN or SOLVED gives the step to open. Scanning the first object of a trail not started
+        yet starts it. LOCKED names the zone of the next unsolved step; NOT_STARTED names the trail
+        and museum. 404 ARTIFACT_NOT_ON_TRAIL when the object is on no published trail.
+      security: [{ bearer: [] }]
+      parameters: [{ name: artifactId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, questId, questTitle]
+                properties:
+                  status: { type: string, enum: [OPEN, SOLVED, LOCKED, NOT_STARTED] }
+                  questId: { type: string }
+                  questTitle: { type: string }
+                  stepId: { type: string, description: OPEN and SOLVED only }
+                  nextZone: { type: [string, 'null'], description: LOCKED only }
+                  museum: { type: object, description: NOT_STARTED only, properties: { name: { type: string }, slug: { type: string } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /api/v1/staff/museums:
     get:
       tags: [Staff artifacts]

@@ -2,7 +2,7 @@
 
 Read the riddle. Find the statue. Discover the museum.
 
-MuseQuest turns a museum visit into a trail of riddles. Each riddle describes one object in the galleries and names the zone to walk to. The visitor finds the statue and types its name; a correct answer reveals a fact and the next zone, and the steps only open in order. Visitors earn points, badges, a place on a live leaderboard and a printable certificate. Curators build the trails from their own artifacts and read what visitors open, solve and give up on. A super admin runs the platform, its museums and its staff accounts. The launch content is the Grand Egyptian Museum: 26 artifacts on 3 trails, plus a smaller demo trail at the Egyptian Museum in Tahrir.
+MuseQuest turns a museum visit into a trail of riddles. Each riddle describes one object in the galleries and names the zone to walk to. The visitor finds the statue, opens its riddle (by scanning the QR code printed beside it, or from the trail page) and types its name; a correct answer reveals a fact and the next zone, and the steps only open in order. Visitors earn points, badges, a place on a live leaderboard and a printable certificate. Curators build the trails from their own artifacts and read what visitors open, solve and give up on. A super admin runs the platform, its museums and its staff accounts. The launch content is the Grand Egyptian Museum: 26 artifacts on 3 trails, plus a smaller demo trail at the Egyptian Museum in Tahrir.
 
 This is a university full-stack capstone project. The full plan is in [`MuseQuest Master Document.md`](MuseQuest%20Master%20Document.md); the M1 documents are in [`docs/`](docs).
 
@@ -51,6 +51,10 @@ flowchart LR
 - The API contract is [`docs/openapi.yaml`](docs/openapi.yaml) (OpenAPI 3.1), served by Swagger UI at `/api/docs`.
 - The requirements are in [`docs/SRS.md`](docs/SRS.md) and the low-fidelity wireframes for all 17 pages in [`docs/wireframes.md`](docs/wireframes.md).
 - The final technical report is [`docs/MuseQuest-Technical-Report.pdf`](docs/MuseQuest-Technical-Report.pdf); rebuild it with `npm run report` after changing `docs/report/report.html`.
+
+### Artifact QR codes
+
+Every artifact has a printable QR code with its name underneath (curator Artifacts page → Edit → QR code → Download PNG or Print). The code opens `/scan/<artifactId>` on the site. A signed-out visitor signs in or creates an account first and comes straight back. The server (`GET /api/v1/me/scan/:artifactId`) finds the step that object is in the visitor's trails: the open step goes straight to its riddle, scanning the first object of a trail starts that trail, a later object says which zone comes next. Points are earned the same way as before, by answering the riddle.
 
 ### The three advanced workflows
 

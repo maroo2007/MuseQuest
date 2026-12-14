@@ -24,7 +24,7 @@ export const SCENES: Scene[] = [
   },
   {
     title: 'Read the riddle',
-    body: 'Each riddle describes one object in the galleries and names the zone to head for. Nothing to scan and nothing to install.',
+    body: 'Each riddle describes one object in the galleries and names the zone to head for. Scan the code beside an object to open its riddle. Nothing to install.',
     extra: 'riddle',
     photo: '/images/artifacts/hanging-obelisk.jpg',
     photoAlt: 'The hanging obelisk of Ramesses II at the museum entrance.',

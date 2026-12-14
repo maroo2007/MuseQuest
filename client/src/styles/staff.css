@@ -542,3 +542,21 @@ code {
   background: var(--sand);
   border: 1px solid var(--line);
 }
+
+/* Artifact QR label (Artifacts > Edit > QR code) */
+.qr-label {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.qr-label__canvas {
+  width: min(100%, 320px);
+  height: auto;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.qr-label__url {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
