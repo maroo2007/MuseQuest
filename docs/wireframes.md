@@ -1698,7 +1698,7 @@ Visitors only. The page a printed artifact QR code opens (added with the QR code
 │ NOT THIS ONE YET                 │
 │                                  │
 │ This object comes later in       │
-│ "Faces of the First Kings".       │
+│ "Faces of the First Kings".      │
 │ Solve the steps before it        │
 │ first. Your next stop: Grand     │
 │ Staircase.                       │
