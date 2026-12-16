@@ -4,7 +4,7 @@ Read the riddle. Find the statue. Discover the museum.
 
 MuseQuest turns a museum visit into a trail of riddles. Each riddle describes one object in the galleries and names the zone to walk to. The visitor finds the statue, opens its riddle (by scanning the QR code printed beside it, or from the trail page) and types its name; a correct answer reveals a fact and the next zone, and the steps only open in order. Visitors earn points, badges, a place on a live leaderboard and a printable certificate. Curators build the trails from their own artifacts and read what visitors open, solve and give up on. A super admin runs the platform, its museums and its staff accounts. The launch content is the Grand Egyptian Museum: 26 artifacts on 3 trails, plus a smaller demo trail at the Egyptian Museum in Tahrir.
 
-This is a university full-stack capstone project. The full plan is in [`MuseQuest Master Document.md`](MuseQuest%20Master%20Document.md); the M1 documents are in [`docs/`](docs).
+The full plan is in [`MuseQuest Master Document.md`](MuseQuest%20Master%20Document.md); the M1 documents are in [`docs/`](docs).
 
 ## Live URLs
 

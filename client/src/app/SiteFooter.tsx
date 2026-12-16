@@ -70,7 +70,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="wrap site-footer__base">
-        <p>© {new Date().getFullYear()} MuseQuest, a university capstone project. Not affiliated with the Grand Egyptian Museum.</p>
+        <p>© {new Date().getFullYear()} MuseQuest. Not affiliated with the Grand Egyptian Museum.</p>
         <p>Photographs from Wikimedia Commons under their own licences.</p>
       </div>
     </footer>
