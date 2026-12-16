@@ -13,6 +13,8 @@
 .hero__bg {
   position: absolute;
   inset: 0;
+  /* the photo zooms slowly; without this it spills out below the scrim as a bright strip on phones */
+  overflow: hidden;
 }
 .hero__img {
   position: absolute;
